@@ -15,3 +15,11 @@ jobs:
         run: PYTHON=/usr/bin/python3 ./tests/run_integration.sh
       - name: Extension syntax
         run: node --input-type=module --check < gnome-extension/lidawake@vishnuskandha.github.io/extension.js
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck
+        run: shellcheck -S warning *.sh scripts/*.sh tests/*.sh
+      - name: Pyflakes (ruff)
+        run: pipx run ruff check --isolated --select F lidawake tests

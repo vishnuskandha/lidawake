@@ -51,7 +51,25 @@ git clone https://github.com/vishnuskandha/lidawake.git
 cd lidawake && ./install.sh
 ```
 
+**Fedora / Arch / other distros (from source, untested so far):** install the dependencies, then run `./install.sh` from a clone as above.
+
+```bash
+sudo dnf install python3-gobject gtk3 libayatana-appindicator-gtk3 upower    # Fedora
+sudo pacman -S --needed python-gobject gtk3 libayatana-appindicator upower   # Arch
+```
+
 Then log out and back in once so GNOME loads the extension. The app command is `lidawake`.
+
+## Supported
+
+| | Status |
+|---|---|
+| Ubuntu 26.04 (GNOME 50) | tested on real hardware |
+| Ubuntu 24.04 to 25.10 (GNOME 46-49) | expected to work, reports welcome |
+| Debian 13, Fedora, Arch with GNOME 46-51 | expected to work from source, reports welcome |
+| KDE, XFCE, Cinnamon | tray icon may work; no top bar button yet ([help wanted](CONTRIBUTING.md)) |
+
+Requirements: systemd-logind, UPower, Python 3 with PyGObject, GTK 3 and Ayatana AppIndicator.
 
 ## How it works
 
@@ -76,9 +94,18 @@ Beta. The logic is covered by unit tests and an integration test against mocked 
 
 ## Uninstall
 
-`~/.local/share/lidawake/uninstall.sh`, or "Uninstall" in the tray menu.
+**APT or .deb install:**
 
-## Development
+```bash
+sudo apt purge lidawake      # also removes the apt source and key the package installed
+rm -rf ~/.config/lidawake    # optional: your settings
+```
+
+**Source install:** `~/.local/share/lidawake/uninstall.sh`, or "Uninstall" in the tray menu.
+
+## Contributing
+
+Bug reports with your distro, GNOME version and `systemd-inhibit --list` output help the most. See [CONTRIBUTING.md](CONTRIBUTING.md) for the dev setup and good first issues, and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
 
 ```bash
 python3 -m unittest discover -s tests

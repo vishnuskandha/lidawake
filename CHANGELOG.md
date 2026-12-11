@@ -1,3 +1,10 @@
+## Unreleased
+
+- README: supported distros and GNOME versions, Fedora/Arch install, uninstall steps for apt installs
+- Draft AUR package (`packaging/aur/PKGBUILD`)
+- Lint CI (ShellCheck, pyflakes), security policy, code of conduct, issue and PR templates
+- `.deb` description now credits Awayke correctly
+
 ## v0.2.2
 
 - The app enables its GNOME extension on first run, so a fresh `.deb` install shows the header icon after one login (a manual disable is respected)
