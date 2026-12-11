@@ -19,10 +19,12 @@ CFG
 apt-ftparchive -c "$CONF" release dists/stable > dists/stable/Release.tmp
 mv dists/stable/Release.tmp dists/stable/Release
 rm -f "$CONF" dists/stable/Release.gpg dists/stable/InRelease
-if [ -n "$PASSFILE" ]; then P="--pinentry-mode loopback --passphrase-file $PASSFILE"; else P="--pinentry-mode loopback --passphrase ''"; fi
-# shellcheck disable=SC2086
-gpg --batch --yes --default-key "$KEY" $P -abs -o dists/stable/Release.gpg dists/stable/Release
-# shellcheck disable=SC2086
-gpg --batch --yes --default-key "$KEY" $P --clearsign -o dists/stable/InRelease dists/stable/Release
+if [ -n "$PASSFILE" ]; then
+  set -- --pinentry-mode loopback --passphrase-file "$PASSFILE"
+else
+  set -- --pinentry-mode loopback --passphrase ""
+fi
+gpg --batch --yes --default-key "$KEY" "$@" -abs -o dists/stable/Release.gpg dists/stable/Release
+gpg --batch --yes --default-key "$KEY" "$@" --clearsign -o dists/stable/InRelease dists/stable/Release
 gpg --batch --yes --export "$KEY" > lidawake.gpg
 echo "repo ready in $SITE"

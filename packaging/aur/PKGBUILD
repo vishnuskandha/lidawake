@@ -1,0 +1,51 @@
+# Maintainer: Vishnu Skandha
+# Draft, not yet tested on Arch. Before publishing to the AUR:
+#   updpkgsums && makepkg -si && namcap PKGBUILD *.pkg.tar.zst
+#   makepkg --printsrcinfo > .SRCINFO
+pkgname=lidawake
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Keep a laptop awake with the lid closed. One click in the GNOME top bar."
+arch=('any')
+url="https://github.com/vishnuskandha/lidawake"
+license=('MIT')
+depends=('python' 'python-gobject' 'gtk3' 'libayatana-appindicator' 'librsvg' 'systemd' 'upower')
+optdepends=('gnome-shell: top bar button'
+            'gnome-shell-extension-appindicator: tray icon on GNOME')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')  # replace with the real sum via updpkgsums
+
+package() {
+  cd "$pkgname-$pkgver"
+  local ext=lidawake@vishnuskandha.github.io
+
+  install -d "$pkgdir/usr/lib/lidawake"
+  cp -r lidawake "$pkgdir/usr/lib/lidawake/lidawake"
+  find "$pkgdir" -name __pycache__ -prune -exec rm -rf {} +
+  install -Dm644 -t "$pkgdir/usr/share/lidawake/icons" icons/*.svg
+
+  install -d "$pkgdir/usr/share/gnome-shell/extensions/$ext"
+  cp -r "gnome-extension/$ext/." "$pkgdir/usr/share/gnome-shell/extensions/$ext/"
+
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/lidawake" <<'LAUNCH'
+#!/bin/sh
+export PYTHONPATH="/usr/lib/lidawake${PYTHONPATH:+:$PYTHONPATH}"
+export LIDAWAKE_HOME="${LIDAWAKE_HOME:-/usr/share/lidawake}"
+exec /usr/bin/python3 -m lidawake "$@"
+LAUNCH
+
+  local entry
+  entry='[Desktop Entry]
+Type=Application
+Name=Lidawake
+Comment=Keep your laptop awake with the lid closed
+Exec=/usr/bin/lidawake
+Icon=/usr/share/lidawake/icons/lidawake-on.svg
+Terminal=false
+Categories=Utility;
+X-GNOME-Autostart-enabled=true'
+  printf '%s\n' "$entry" | install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/lidawake.desktop"
+  printf '%s\n' "$entry" | install -Dm644 /dev/stdin "$pkgdir/etc/xdg/autostart/lidawake.desktop"
+
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

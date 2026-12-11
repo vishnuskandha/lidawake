@@ -44,7 +44,7 @@ Homepage: https://github.com/vishnuskandha/lidawake
 Description: Keep a laptop awake with the lid closed
  One-click GNOME top bar button and tray app that holds a logind inhibitor so
  closing the lid does not suspend the machine. Timed sessions, until-lid-reopens
- sessions and low-battery auto-off. Linux port of Lidawake.
+ sessions and low-battery auto-off. Linux port of Awayke (macOS).
 CTL
 cat > "$ROOT/DEBIAN/postinst" <<'POST'
 #!/bin/sh

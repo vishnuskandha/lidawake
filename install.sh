@@ -55,7 +55,7 @@ if command -v gnome-extensions >/dev/null 2>&1; then
   EXTDIR="$HOME/.local/share/gnome-shell/extensions/$EXT"
   rm -rf "$EXTDIR"; mkdir -p "$EXTDIR"
   cp -r "$SRC/gnome-extension/$EXT/." "$EXTDIR/"
-  gnome-extensions enable "$EXT" 2>/dev/null || EXT_PENDING=1
+  gnome-extensions enable "$EXT" 2>/dev/null || true
   echo "Top bar button installed. Log out and back in once to activate it."
 fi
 
