@@ -14,6 +14,13 @@ UPOWER = "org.freedesktop.UPower"
 UPOWER_PATH = "/org/freedesktop/UPower"
 UPOWER_DISPLAY = "/org/freedesktop/UPower/devices/DisplayDevice"
 INHIBIT_WHAT = "handle-lid-switch:sleep:idle"
+# org.gnome.SessionManager.Inhibit flags. IDLE alone is not enough: once the screen is
+# locked, gnome-settings-daemon arms its idle-suspend timer (sleep-inactive-battery-type,
+# "suspend" on battery by default) unless SUSPEND is inhibited too, and systemd < 258
+# lets that same-user Suspend() call through our own logind block lock.
+GSM_INHIBIT_SUSPEND = 4
+GSM_INHIBIT_IDLE = 8
+GSM_INHIBIT_FLAGS = GSM_INHIBIT_SUSPEND | GSM_INHIBIT_IDLE
 
 
 class SleepInhibitor:
@@ -71,7 +78,9 @@ class SleepInhibitor:
 
 
 class DisplayWakeKeeper:
-    """Stops screen blank / auto-lock via the GNOME session inhibitor (best effort)."""
+    """GNOME session inhibitor (best effort): stops screen blank, auto-lock and
+    gnome-settings-daemon's idle suspend. With suspend inhibited, GNOME locks the
+    screen when the lid closes instead of suspending."""
 
     def __init__(self):
         self._cookie = None
@@ -83,7 +92,7 @@ class DisplayWakeKeeper:
             bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
             r = bus.call_sync(
                 "org.gnome.SessionManager", "/org/gnome/SessionManager", "org.gnome.SessionManager",
-                "Inhibit", GLib.Variant("(susu)", ("Lidawake", 0, "Lidawake is active", 8)),
+                "Inhibit", GLib.Variant("(susu)", ("Lidawake", 0, "Lidawake is active", GSM_INHIBIT_FLAGS)),
                 GLib.VariantType("(u)"), Gio.DBusCallFlags.NONE, 2000, None)
             self._cookie = r.unpack()[0]
         except Exception:
