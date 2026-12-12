@@ -1,3 +1,7 @@
+## Unreleased
+
+- Fix: on battery, GNOME could still suspend a lid-closed laptop once the screen was locked. lidawake now also inhibits GNOME's idle suspend, and GNOME locks the screen when the lid closes instead
+
 ## v0.2.2
 
 - The app enables its GNOME extension on first run, so a fresh `.deb` install shows the header icon after one login (a manual disable is respected)

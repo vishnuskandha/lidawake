@@ -35,6 +35,11 @@ def pump(sec=0.4):
         time.sleep(0.01)
 
 
+def session_inhibits():
+    pump(0.3)
+    return [int(x) for x in open(state + ".gsm").read().split()]
+
+
 def inhibitors():
     pump(0.3)
     return int(open(state).read().split()[0])
@@ -64,11 +69,13 @@ check(inhibitors() == 0, "no inhibitor at start")
 
 app.set_intent(True); pump()
 check(inhibitors() == 1 and app.effective_active, "turn on acquires one logind inhibitor")
+check(session_inhibits() == [12], "turn on inhibits GNOME idle and suspend (flags 4|8)")
 check("handle-lid-switch" in open(state).read(), "inhibitor blocks handle-lid-switch")
 app.set_intent(True); pump()
 check(inhibitors() == 1, "re-enable does not leak a second inhibitor")
 app.set_intent(False); pump()
 check(inhibitors() == 0 and not app.effective_active, "turn off releases inhibitor")
+check(session_inhibits() == [], "turn off releases the GNOME session inhibitor")
 
 # session-bus action group (what the GNOME extension uses)
 from gi.repository import Gio  # noqa: E402
